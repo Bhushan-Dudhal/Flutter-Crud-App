@@ -1,5 +1,5 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:crud/Widgets/Setting.dart';
 import 'package:crud/Widgets/UiHelper.dart';
 import 'package:flutter/material.dart';
 
@@ -75,7 +75,7 @@ class HomeState extends State<Home> {
     UiHelper.customeAlret(context, "User Deleted Successfuly");
   }
 
-  create(String name, String email, ) async {
+  create(String name, String email) async {
     if (name == '' || email == '') {
       return UiHelper.customeAlret(context, "Enter-Required-Fields");
     } else {
@@ -102,12 +102,26 @@ class HomeState extends State<Home> {
     }
   }
 
-  
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("What'sApp"), centerTitle: true),
+      appBar: AppBar(
+        title: Text("CRUD APP"),
+        centerTitle: true,
+        actions: [
+          PopupMenuButton(
+            itemBuilder: (_) {
+              return [
+                PopupMenuItem(child: ListTile(
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context)=>Setting())),
+                  leading: Icon(Icons.settings),
+                  title: Text("setting"),
+                ))
+              ];
+            },
+          ),
+        ],
+      ),
       body: StreamBuilder(
         stream: FirebaseFirestore.instance.collection("Users").snapshots(),
         builder: (context, snap) {
@@ -117,9 +131,7 @@ class HomeState extends State<Home> {
                 itemCount: snap.data!.docs.length,
                 itemBuilder: (context, index) {
                   return ListTile(
-                    leading: CircleAvatar(
-                      child: Text("${index+1}"),
-                    ),
+                    leading: CircleAvatar(child: Text("${index + 1}")),
 
                     title: Text(
                       "${snap.data!.docs[index]['name'] ?? "Not Name"}",
@@ -146,8 +158,6 @@ class HomeState extends State<Home> {
                           },
                           icon: Icon(Icons.delete),
                         ),
-
-                       
                       ],
                     ),
                   );
@@ -172,7 +182,4 @@ class HomeState extends State<Home> {
       ),
     );
   }
-
-  
-  
 }
